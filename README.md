@@ -27,6 +27,7 @@ Grasshopper (optional) ◀────────  /api/state  (WorkshopPull.py
 | `rhino/WorkshopPublish.py` | The Publish button for students (Rhino 7 and 8, Windows and Mac) |
 | `grasshopper/WorkshopPush.py` | The same from Grasshopper: a script component that pushes geometry straight to the screen |
 | `grasshopper/WorkshopPull.py` | Optional: a script component that pulls every group's latest piece into Grasshopper, in the group colours |
+| `tools/make-local-copy.mjs` | Makes a local copy of the class screen that works with no internet (see *A local copy*) |
 
 ## Set up (once, about 10 minutes)
 
@@ -204,6 +205,16 @@ The component draws the cubes like the class screen: shaded in each group's colo
 - **Show on screen** jumps the timeline to that version.
 
 Each action costs a few advanced Blob operations (a listing, the change and the rebuilt list).
+
+## A local copy (no internet)
+
+To keep the session, or show it where there's no Wi-Fi, make a local copy: the page, its libraries (three.js, rhino3dm, fflate, jsPDF, html2canvas), the Archivo font, the logos and every published .3dm, with the page pointed at the copies. With Node 20 or later, from this folder:
+
+```bash
+node tools/make-local-copy.mjs
+```
+
+It goes into `local-copy/` (not committed). `--latest` copies only each group's newest version (about 20 MB instead of the whole timeline), `--out <folder>` puts it elsewhere and `--site <url>` copies another deployment. Running it again brings a copy up to date and skips the files it already has. To open it, run `node serve.mjs` inside the copy (or `python3 -m http.server 8080` without Node) and go to http://localhost:8080; double-clicking `index.html` doesn't work, because browsers won't load the 3D libraries from a file on the disk. Everything works as on the live site, timeline, reports and exports included, except Publish, Remove and Manage: the copy is read-only.
 
 ## Clearing between workshops
 
