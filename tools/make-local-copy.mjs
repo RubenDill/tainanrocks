@@ -14,7 +14,7 @@
 // The copy also gets everything in tools/local-copy/: "Open Tainan Squeeze (Windows).bat" and
 // "Open Tainan Squeeze (Mac).command", which start a small local server and open the page in the
 // default browser when double-clicked, and the servers they run (server/serve.mjs with Node, or
-// serve.ps1 / serve.pl with what Windows and macOS already have). Opening index.html straight from
+// the .bat's own PowerShell server / serve.pl with what Windows and macOS already have). Opening index.html straight from
 // the disk doesn't work: browsers don't load modules or .wasm from file:// pages. The copy is
 // read-only: Publish, Remove and Manage need the live site.
 //

@@ -8,7 +8,7 @@
 //
 // Plain static files, plus /api/state answered from the copied list of groups. The copy is
 // read-only: publishing and managing answer with an error. If the port is taken, the next free one
-// is used. serve.ps1 (Windows) and serve.pl (Mac) do the same without Node.
+// is used. The .bat (with PowerShell) and serve.pl (Mac) do the same without Node.
 
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
