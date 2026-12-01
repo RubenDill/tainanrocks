@@ -28,6 +28,7 @@ Grasshopper (optional) ◀────────  /api/state  (WorkshopPull.py
 | `grasshopper/WorkshopPush.py` | The same from Grasshopper: a script component that pushes geometry straight to the screen |
 | `grasshopper/WorkshopPull.py` | Optional: a script component that pulls every group's latest piece into Grasshopper, in the group colours |
 | `tools/make-local-copy.mjs` | Makes a local copy of the class screen that works with no internet (see *A local copy*) |
+| `tools/local-copy/` | What goes into every local copy: the double-click launchers for Windows and Mac and the small servers they run |
 
 ## Set up (once, about 10 minutes)
 
@@ -214,7 +215,11 @@ To keep the session, or show it where there's no Wi-Fi, make a local copy: the p
 node tools/make-local-copy.mjs
 ```
 
-It goes into `local-copy/` (not committed). `--latest` copies only each group's newest version (about 20 MB instead of the whole timeline), `--out <folder>` puts it elsewhere and `--site <url>` copies another deployment. Running it again brings a copy up to date and skips the files it already has. To open it, run `node serve.mjs` inside the copy (or `python3 -m http.server 8080` without Node) and go to http://localhost:8080; double-clicking `index.html` doesn't work, because browsers won't load the 3D libraries from a file on the disk. Everything works as on the live site, timeline, reports and exports included, except Publish, Remove and Manage: the copy is read-only.
+It goes into `local-copy/` (not committed). `--latest` copies only each group's newest version (about 20 MB instead of the whole timeline), `--out <folder>` puts it elsewhere and `--site <url>` copies another deployment. Running it again brings a copy up to date and skips the files it already has.
+
+To open it, double-click **Open Tainan Squeeze (Windows).bat** or **Open Tainan Squeeze (Mac).command** in the copy (unzip it first if you've zipped it to pass on). A window opens with a small local server and the page opens in the default browser; keep the window open while you use it and close it to stop. Nothing needs installing: the launchers use Node if the computer has it, and otherwise PowerShell on Windows or Perl on a Mac, which are built in (`server/serve.mjs`, `serve.ps1`, `serve.pl`). If port 8080 is taken they use the next free one. The first time, Windows may say *Windows protected your PC* (More info → Run anyway) and macOS that it can't check the file (System Settings → Privacy & Security → Open Anyway). Double-clicking `index.html` doesn't work, because browsers won't load the 3D libraries from a file on the disk. Everything works as on the live site, timeline, reports and exports included, except Publish, Remove and Manage: the copy is read-only.
+
+The launchers and servers live in `tools/local-copy/`; the script copies them in.
 
 ## Clearing between workshops
 

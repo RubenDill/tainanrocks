@@ -11,15 +11,17 @@
 // logos, the list of groups (/api/state) and every published .3dm, and points the page at the
 // downloaded copies. Run it again to bring a copy up to date: files already there are skipped.
 //
-// Open the copy with `node serve.mjs` inside the folder (or any static web server, e.g.
-// `python3 -m http.server`), then http://localhost:8080. Opening index.html straight from the disk
-// doesn't work: browsers don't load modules or .wasm from file:// pages. The copy is read-only:
-// Publish, Remove and Manage need the live site.
+// The copy also gets everything in tools/local-copy/: "Open Tainan Squeeze (Windows).bat" and
+// "Open Tainan Squeeze (Mac).command", which start a small local server and open the page in the
+// default browser when double-clicked, and the servers they run (server/serve.mjs with Node, or
+// serve.ps1 / serve.pl with what Windows and macOS already have). Opening index.html straight from
+// the disk doesn't work: browsers don't load modules or .wasm from file:// pages. The copy is
+// read-only: Publish, Remove and Manage need the live site.
 //
 // Needs Node 20 or later and nothing else. Behind a proxy, Node 22.21+ picks it up with
 // NODE_USE_ENV_PROXY=1.
 
-import { mkdir, writeFile, readFile, stat, copyFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile, stat, cp, chmod, rm } from 'node:fs/promises';
 import { dirname, join, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -177,17 +179,33 @@ await save('api/state', JSON.stringify(local));
 
 // ---- 6. the page, the server and a note
 await save('index.html', html);
-await copyFile(join(HERE, 'local-copy-serve.mjs'), join(OUT, 'serve.mjs'));
+// The launchers and the servers they run, kept executable for macOS and Linux.
+await cp(join(HERE, 'local-copy'), OUT, { recursive: true });
+for (const rel of ['Open Tainan Squeeze (Mac).command', 'server/serve.mjs', 'server/serve.pl']) {
+  await chmod(join(OUT, rel), 0o755).catch(() => {});
+}
+await rm(join(OUT, 'serve.mjs'), { force: true });   // where earlier copies had the server
 await save('README.txt', `Tainan Squeeze: a local copy of ${SITE}
 Copied ${local.copiedAt}, ${jobs.length} published versions of ${Object.keys(local.blocks).length} groups.
 
-To open it (no internet needed):
-  1. In this folder run:   node serve.mjs
-     (or, without Node:    python3 -m http.server 8080)
-  2. Open http://localhost:8080 in Chrome, Edge, Firefox or Safari.
+To open it (no internet needed), unzip the folder first, then double-click:
+  Windows:  Open Tainan Squeeze (Windows).bat
+  Mac:      Open Tainan Squeeze (Mac).command
 
-Opening index.html by double-clicking doesn't work: browsers won't load the 3D libraries from a
-file on the disk. The copy is read-only: Publish, Remove and Manage need the live site. To bring
-it up to date, run tools/make-local-copy.mjs from the repository again with the same --out folder.
+A window opens with a small local server, and the page opens in your browser. Keep that window
+open while you use it; close it to stop. Nothing needs installing: it uses Node.js if the
+computer has it, and otherwise PowerShell (Windows) or Perl (Mac), which are built in.
+
+The first time:
+  Windows may say "Windows protected your PC": click "More info", then "Run anyway".
+  macOS may say it can't check the file for malicious software: click Done, open System Settings
+  > Privacy & Security, scroll down and click "Open Anyway" next to the file's name, then
+  double-click it again. (On older macOS: right-click the file > Open > Open.)
+
+By hand: run  node server/serve.mjs --open  in this folder, or open http://localhost:8080 after
+starting any of the servers in server/. Double-clicking index.html doesn't work: browsers won't
+load the 3D libraries from a file on the disk. The copy is read-only: Publish, Remove and Manage
+need the live site. To bring it up to date, run tools/make-local-copy.mjs from the repository
+again with the same --out folder.
 `);
-console.log(`Done. Open it with:  cd ${OUT} && node serve.mjs   then http://localhost:8080`);
+console.log(`Done. Double-click "Open Tainan Squeeze" in ${OUT}, or run: node server/serve.mjs --open`);
